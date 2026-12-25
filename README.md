@@ -32,7 +32,7 @@ All files were checked with Lean 4.27.0. They contain no `sorry` and no `native_
 ## Programs
 
 - `check/hubs_exact.py` checks with exact numbers the bounds in Theorems 4 and 5 and the further graphs named in Section 8.
-- `check/four_graphs.py` checks with fractions the four graphs on eight vertices of Section 12.
+- `check/four_graphs.py` checks with fractions the four graphs on eight vertices of Section 12. It needs NumPy and SciPy, which only suggest the numbers.
 
 ## Use of artificial intelligence
 
