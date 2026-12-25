@@ -1,0 +1,31 @@
+name: check
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  programs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sha256sum --check --quiet SHA256SUMS
+      - run: python check/four_graphs.py
+      - run: python check/hubs_exact.py
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: "true"
+          use-mathlib-cache: "true"
+      - name: Axioms of the theorems
+        run: python3 check/axioms.py
+      - name: Altered copies must be rejected
+        run: python3 check/altered.py

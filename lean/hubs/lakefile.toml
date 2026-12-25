@@ -1,0 +1,10 @@
+name = "mt23"
+defaultTargets = ["Mt23"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.27.0"
+
+[[lean_lib]]
+name = "Mt23"

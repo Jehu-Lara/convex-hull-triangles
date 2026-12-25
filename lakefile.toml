@@ -1,0 +1,18 @@
+name = "convex_hull_triangles"
+version = "2.8.0"
+defaultTargets = ["TwoTrees", "Mt23"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.27.0"
+
+[[lean_lib]]
+name = "TwoTrees"
+srcDir = "lean"
+roots = ["DosArboles", "Obstruction", "Steps", "Tercios2"]
+
+[[lean_lib]]
+name = "Mt23"
+srcDir = "lean/hubs"
+roots = ["Mt23"]

@@ -1,0 +1,467 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={Five problems on convex hulls of graphs of quadratic functions},pdfauthor={Reperta Laboratory, Jehu Lara}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{conj}[thm]{Conjecture}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\theoremstyle{definition}
+\newtheorem*{family}{Notation}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\one}{\mathbf 1}
+\title{Five problems on convex hulls\\ of graphs of quadratic functions}
+\author{Reperta Laboratory \and Jehu Lara}
+\date{25 December 2026\\[2pt]{\small Version 2.8}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a graph $G$ let $f(x)=\sum_{ij\in E}x_ix_j$ on the unit cube. Harris and Kalinowski posed five problems on when the McCormick inequalities and the triangle inequalities describe the convex hull of the graph of $f$. We answer four of them. For odd wheels, two further inequalities suffice, as they proposed. For an even cycle joined to an independent set, the triangle inequalities suffice. The same holds for every bipartite graph joined to an independent set if each of its edges has an end of degree at most two. The triangle inequalities do not suffice for every bipartite graph with a universal vertex, nor for every 2-tree, and we give the exact condition in both cases. For a bipartite graph with a universal vertex, one tree on six vertices must not occur as an induced subgraph. For $p$ independent universal vertices with a common marginal, $p$ explicit graphs must not occur, and this is again exact. With two different marginals it is no longer sufficient. For 2-trees, and more generally for chordal graphs, $K_4$ and an infinite family with 7, 12, 17, \ldots\ vertices must not occur. So no finite list of forbidden subgraphs can answer the remaining problem, a characterization of all graphs. For that problem we settle the graphs in which no two triangles share an edge, and give a finite test and a necessary condition with marginals $0$ and $\frac12$. A graph with eight vertices shows that this condition is not sufficient. A recursive form of the criterion for 2-trees, the criterion for universal vertices and both examples are checked in Lean.
+\end{abstract}
+
+\noindent{\small\textbf{MSC 2020:} 90C26, 90C57, 05C75.\quad \textbf{Keywords:} convex hull; bilinear functions; McCormick inequalities; triangle inequalities; chordal graphs; balanced graphs.}
+
+\medskip
+\noindent\fbox{\parbox{0.965\textwidth}{\small\textbf{How this was written and checked.} The statements, proofs, programs and text were produced by AI systems (Claude, Anthropic, and GPT-6.3 Astra, OpenAI) under the direction of the second author. \textbf{No person has checked the proofs line by line.} Theorems~\ref{cone}, \ref{dist} and~\ref{half}, and Theorem~\ref{chordal} for 2-trees, are verified in Lean, up to the written steps named in Section~\ref{tests}. Theorems~\ref{wheel}, \ref{hubs}, \ref{share} and~\ref{grid} and Proposition~\ref{chain} are written proofs only. GPT-6.3 Astra also read the proofs in two earlier versions and found no false theorem. The errors of detail that it found are corrected here, and it has not seen the last corrections. None of this replaces a review by an expert.}}
+
+\section{The problems and the answers}\label{q}
+Let $G=(V,E)$ be a finite simple graph on $n$ vertices and $f(x)=\sum_{ij\in E}x_ix_j$. Let $X(f)$ be the convex hull of $\{(x,f(x)):x\in[0,1]^n\}$. The polytope $T(G)$ consists of the $(x,y)\in[0,1]^{V}\times[0,1]^E$ with
+\begin{align}
+ \pos{x_i+x_j-1}\le y_{ij}&\le\min(x_i,x_j),&& ij\in E, \label{M}\\
+ y_{ij}+y_{jk}+y_{ik}&\ge x_i+x_j+x_k-1,&& ijk\text{ a triangle of }G, \label{tri}
+\end{align}
+where $\pos u=\max(0,u)$. Let $\pi$ map $(x,y)$ to $(x,\sum_ey_e)$. Then $X(f)\subseteq\pi(T(G))$. The inequalities (\ref{M}) alone describe $X(f)$ exactly when $G$ is bipartite \cite{bo}. Harris and Kalinowski \cite{hk} proved $\pi(T(G))=X(f)$ for even wheels and posed Problems 1 to 5. The conjecture behind Problem~1 goes back to \cite{gu}. Harris \cite{ha} gives a sufficient condition for equality with edge-disjoint triangles. The later work \cite{bs} on convex hulls of graphs cites \cite{hk} but does not treat these problems. The wheel with rim size $m$ is a cycle of length $m$ and one further vertex, the \emph{hub}, joined to all of it.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{p{.60\linewidth}l}
+\toprule
+Problem in \cite{hk} & Answer\\
+\midrule
+1. Do two extra inequalities suffice for odd wheels? & Yes, Theorem \ref{wheel}\\
+2. Characterize the graphs with $\pi(T(G))=X(f)$. & Partial, Theorems \ref{share}, \ref{grid}\\
+3. Even cycle joined to an independent set: equality? & Yes, Theorem \ref{hubs}\\
+4. Bipartite graph with a universal vertex: equality? & Exact condition, Theorem \ref{cone}\\
+5. 2-trees: equality? & Exact condition, Theorem \ref{chordal}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thm}[Problem 1]\label{wheel}
+Let $G$ be the wheel with odd rim size $m=2k+1$ and hub $c$, and let $S=\sum_{i\ne c}x_i$. Adding
+\begin{equation}\label{two}
+ \sum_ey_e\ \ge\ S-k(1-x_c),\qquad \sum_ey_e\ \ge\ 2S+(k+1)x_c-m
+\end{equation}
+to $T(G)$ gives a polytope that projects onto $X(f)$. For $m\ge5$ neither inequality can be omitted.
+\end{thm}
+\begin{thm}[Problem 3]\label{hubs}
+Let $H$ be a bipartite graph in which every edge has an end of degree at most two. Join every vertex of $H$ to every vertex of an independent set. The resulting graph satisfies $\pi(T(G))=X(f)$.
+\end{thm}
+\begin{thm}[Problems 4 and 5]\label{seven}
+Let $H$ be the tree on six vertices with two adjacent centers and two leaves at each center, and let $G$ be $H$ with a universal vertex. Then $G$ is a 2-tree and $\pi(T(G))\ne X(f)$.
+\end{thm}
+\begin{family}[The graphs $D_m$]
+Let $m\ge2$. The bipartite graph $D_m$ has an edge $ab$, neighbours $c_1,\dots,c_m$ of $a$ and neighbours $d_1,\dots,d_m$ of $b$. The vertices $c_i$ and $d_j$ are adjacent unless $j\in\{i,i+1\}$, with indices modulo $m$. So $D_2$ is the tree of Theorem \ref{seven}, $D_3$ has eight vertices and ten edges, and in general the pairs $c_id_j$ that are not edges form a cycle of length $2m$.
+\end{family}
+\begin{thm}[Problem 4 and several universal vertices]\label{cone}
+Let $H$ be bipartite, let $p\ge1$ and let $G$ be $H$ joined to $p$ independent vertices, the hubs. The following are equivalent.
+\begin{itemize}
+\item[(a)] $L_T(x)=L_G(x)$ for all $x\in[0,1]^{V(G)}$ in which the marginals of the hubs take at most one value other than $0$ and $1$.
+\item[(b)] $H$ has no induced subgraph $D_m$ with $2\le m\le p+1$.
+\end{itemize}
+In particular, for one universal vertex $\pi(T(G))=X(f)$ if and only if $H$ has no induced subgraph $D_2$.
+\end{thm}
+Here $L_T(x)$ and $L_G(x)$ are the lower ends of the fibers of $\pi(T(G))$ and $X(f)$ over $x$, see Section \ref{ref}. Condition (b) holds for all $p$ at once if and only if, for every edge $ab$ of $H$, the graph of the nonadjacent pairs between $N(a)\setminus\{b\}$ and $N(b)\setminus\{a\}$ is a forest.
+\begin{thm}\label{dist}
+Let $W$ be a cycle of length four with one further leaf at each vertex. It has no induced $D_m$ for any $m$. Joined to two independent vertices, it satisfies $\pi(T(G))\ne X(f)$.
+\end{thm}
+\begin{cor}\label{c4}
+Let $H$ be bipartite without a cycle of length four, joined to a nonempty independent set. Then $\pi(T(G))=X(f)$ if and only if no edge of $H$ joins two vertices of degree at least three.
+\end{cor}
+\begin{family}[The class $\mathcal D$]
+Let $S$ be a tree in which every inner node has degree three. It may be a single edge. If it has $k\ge0$ inner nodes, it has $k+2$ leaves and $2k+1$ edges. Take a triangle for every inner node, called a \emph{center}, and an edge for every leaf, called a \emph{heavy edge}. For every edge of $S$ add a \emph{connector}, a triangle that shares one edge with the object at each of its two ends. The two shared edges are different, and the three connectors at a center use its three edges. Finally put two more triangles, each with a new vertex, on every heavy edge. Let $\mathcal D$ be the class of all graphs obtained in this way. They are 2-trees with $5k+5$ triangles and $5k+7$ vertices. For $k=0$ the only one is the graph of Theorem \ref{seven}.
+\end{family}
+\begin{thm}[Problem 5]\label{chordal}
+Let $G$ be chordal, for example a 2-tree. Then $\pi(T(G))=X(f)$ if and only if $G$ contains neither $K_4$ nor a member of $\mathcal D$ as an induced subgraph. This can be decided in linear time.
+\end{thm}
+\begin{thm}[Problem 2, partial]\label{share}
+Suppose that no two triangles of $G$ share an edge. Then $\pi(T(G))=X(f)$ if and only if $G$ is balanced, that is, $G$ has no odd cycle $C$ such that every edge of $C$ lies in a maximal clique without a third vertex of $C$.
+\end{thm}
+\begin{thm}[Problem 2, partial]\label{grid}
+$\pi(T(G))=X(f)$ holds if and only if the two sets have the same fiber over each point of the grid $\{0,\frac1{n+1},\ldots,1\}^n$.
+\end{thm}
+
+\section{Reformulation with joint distributions}\label{ref}
+For $x\in[0,1]^n$ let $L_G(x)$ be the least value of $\E\sum_{ij\in E}X_iX_j$ over all random vectors $X\in\{0,1\}^n$ with $\E X=x$. Let $L_T(x)$ be the least value of $\sum_ey_e$ over the $y$ with $(x,y)\in T(G)$.
+
+Rounding a point $x$ of the cube to independent binary variables shows that $(x,f(x))$ is a mixture of points $(v,f(v))$ with $v$ binary. So the fiber of $X(f)$ over $x$ is an interval whose lower end is $L_G(x)$. Its upper end is $\sum_{ij}\min(x_i,x_j)$, attained by $X_i=\one\{U\le x_i\}$ with one uniform $U$. This is also the upper end for $T(G)$, and (\ref{M}) and (\ref{tri}) hold for $y_{ij}=\E X_iX_j$. Hence $L_T\le L_G$, and
+\[
+ \pi(T(G))=X(f)\quad\Longleftrightarrow\quad L_T(x)=L_G(x)\ \text{ for all }x .
+\]
+The same holds after adding valid inequalities. We call $\E\sum X_iX_j$ the \emph{cost} of a law.
+
+\section{Odd cycles}
+\begin{lem}[{\cite[preprint, Theorem 2]{gu}}]\label{cyc}
+Let $r\ge0$ and $v\in[0,r]^m$ with $m=2k+1\ge3$. Consider measures of mass $r$ on the subsets of a cycle of length $m$ that give mass $v_i$ to the sets containing $i$. The least cost is
+\begin{equation}\label{J}
+ J_r(v)=\max\Big\{\sum_i\pos{a_i},\ \sum_iv_i-kr\Big\}=\sum_i\pos{a_i}+\tfrac12\Big[r-\sum_i|a_i|\Big]_+,\qquad a_i=v_i+v_{i+1}-r .
+\end{equation}
+\end{lem}
+\begin{proof}
+For $r=0$ both sides vanish, and otherwise we can scale to $r=1$. The first bound holds edge by edge. For the second, delete one vertex of each edge inside a set $S$. An independent set of size at most $k$ remains, so $S$ contains at least $|S|-k$ edges. The two expressions agree because $2\sum\pos{a_i}=2\sum v_i-m+\sum|a_i|$.
+
+\emph{Case $\sum|a_i|\le1$.} The linear part of $v\mapsto a$ is invertible since $m$ is odd. The vector $a$ is a convex combination of vectors $\pm e_i$. Each of these comes from a set in which $i,i+1$ are both present, respectively both absent, and the remaining vertices alternate. Such a set has $k+1$ or $k$ elements and one or no inner edge, so its cost is $|S|-k$. Mixing gives the cost $\sum v_i-k$.
+
+\emph{Case $\sum|a_i|\ge1$.} Fix a sign for each $a_i$. On the part of the cube where every $a_i$ has the chosen sign or vanishes, $\sum|a_i|$ and $\sum\pos{a_i}$ are affine. Consider the polytope of all $v$ in this part with $\sum|a_i|\ge1$. At a vertex with $\sum|a_i|=1$ the first case applies. Any other vertex is determined by tight equations $v_i\in\{0,1\}$ and $v_i+v_{i+1}=1$. A connected component of tight edges without a coordinate in $\{0,1\}$ could be moved by a small alternating perturbation. The only exception is the whole cycle with all $v_i=\frac12$, where $\sum|a_i|=0$, which is excluded. So the vertex is binary, and its cost is $\sum\pos{a_i}$. Mix the vertices.
+\end{proof}
+
+\section{Odd wheels: proof of Theorem \ref{wheel}}
+Let the hub have marginal $h$ and put $r=1-h$. The right sides of (\ref{two}) are $G_0=S-kr$ and $G_1=2S+(k+1)h-m$. For a law with these marginals let $d_i$ be the probability that $i$ and the hub are both present, and $u_i=x_i-d_i$. Then $d_i\in[\pos{x_i-r},\min(x_i,h)]$, and every choice of such $d_i$ occurs, because the laws given the presence and the absence of the hub can be chosen separately. With $D=\sum d_i$ and $U=S-D$ the least cost for given $d$ is
+\[
+ F(d)=D+J_r(u)+J_h(d).
+\]
+Put $a_i=u_i+u_{i+1}-r$ and $b_i=d_i+d_{i+1}-h$. Let $P$ and $N$ be the sums of $\pos{a_i}$ and $\pos{-a_i}$, and let $Q$ and $B$ be the sums of $\pos{b_i}$ and $\pos{-b_i}$. As $P-N=2U-mr$, expanding the two maxima in (\ref{J}) gives
+\begin{equation}\label{four}
+ F(d)=\max\{D+P+Q,\ G_0+Q,\ G_1+N,\ G_0+D-kh\}.
+\end{equation}
+So $G_0$ and $G_1$ are lower bounds for $L_G$, that is, (\ref{two}) is valid. We construct a law with cost at most $\max\{L_T,G_0,G_1\}$.
+
+\emph{Choice of $d$.} Keep only (\ref{M}) and the triangles through the hub. For fixed $d$ the least value of the rim variable $y_{i,i+1}$ is $z_i=\max(0,a_i,a_i+b_i)$. It satisfies the upper bound in (\ref{M}), since $a_i\le\min(u_i,u_{i+1})$ and $a_i+b_i=x_i+x_{i+1}-1$. Choose $d$ to minimize $D+\sum z_i$ and, among the minimizers, with least $D$. The minimum is at most $L_T$. For $m=3$ the rim is a further triangle, which can only increase $L_T$.
+
+Suppose $b_i>0$ or $a_i<0$. Then $a_i<\max(0,a_i+b_i)$. A small decrease of $d_i$ leaves $a_i+b_i$ and $z_i$ unchanged, raises the other rim variable at $i$ by at most the decrease, and reduces $D$. This contradicts the choice of $d$ unless $d_i$ is at its lower bound. The same holds for $d_{i+1}$. If $b_i>0$, both numbers $d$ are positive, so both $u$ equal $r$ and $a_i=r$. If $a_i<0$, both $u$ are less than $r$, so both $d$ vanish and $b_i=-h$. In particular $\sum z_i=P+Q$.
+
+\emph{Three easy cases.} If $P+N\ge r$ and $Q+B\ge h$, then (\ref{J}) gives $F(d)=D+P+Q\le L_T$. If only the first inequality fails, then no $a_i$ equals $r$, hence $Q=0$ and $F(d)=G_0$. If only the second fails, then no $b_i$ equals $-h$, hence $N=0$ and $F(d)=G_1$.
+
+\emph{Both fail.} Then $N=Q=0$. Move $d$ along a segment towards its lower bounds. All $a_i$ stay nonnegative and all $b_i$ nonpositive. At the end of the segment each vertex has $u_i=r$ or $d_i=0$. As $m$ is odd, two neighbours share the same alternative, which gives $a_i=r$ or $b_i=-h$. So $P=r$ or $B=h$ occurs on the segment. Stop at the first such point. If $P=r$, then $J_r(u)=P$ and $J_h(d)=D-kh$, so $F=G_1+N=G_1$. If $B=h$, then $J_h(d)=0$ and $J_r(u)=U-kr$, so $F=G_0$.
+
+\emph{Necessity.} Let all rim marginals be $\frac12$ and $m\ge5$. For $h=0$ the point $y=0$ satisfies (\ref{M}), (\ref{tri}) and the second inequality of (\ref{two}), but $G_0=\frac12$. For $h=1$ take $y=\frac12$ at the hub and $0$ on the rim. The sum is $\frac m2=G_0$ and $G_1=\frac m2+\frac12$.\hfill$\square$
+
+\section{Independent hubs: proof of Theorem \ref{hubs}}
+Call the vertices of the independent set hubs. We start from an optimal $y$ for $L_T(x)$ and construct a law with the same cost.
+
+\emph{Setup.} For a hub with marginal $1-t$ and a vertex $i$ of $H$ put $r_i(t)=x_i-y_{i,\mathrm{hub}}$. For an actual law this is the probability that $i$ is present and the hub absent. In these terms (\ref{M}) and (\ref{tri}) say
+\begin{equation}\label{r}
+ \pos{x_i+t-1}\le r_i(t)\le\min(x_i,t),\qquad r_i(t)+r_j(t)\le t+y_{ij}\quad(ij\in E(H)),
+\end{equation}
+together with (\ref{M}) on $H$. For fixed $y$ on $H$ each hub maximizes $\sum_ir_i(t)$ separately. We may use the same values for hubs with equal $t$. Add the times $0$ and $1$ with $r_i(0)=0$ and $r_i(1)=x_i$, which satisfy (\ref{r}).
+
+\emph{Step 1. We can arrange}
+\begin{equation}\label{mono}
+ 0\le r_i(t')-r_i(t)\le t'-t\qquad(t<t').
+\end{equation}
+Let $H$ have parts $A$ and $A'$. Put $w_i(t)=r_i(t)$ for $i\in A$ and $w_i(t)=t-r_i(t)$ for $i\in A'$. The edge constraints become $w_i(t)-w_j(t)\le y_{ij}$ with $i\in A$, $j\in A'$. The bounds become $\pos{p_i+t-1}\le w_i(t)\le\min(p_i,t)$ with $p_i=x_i$ on $A$ and $p_i=1-x_i$ on $A'$. At each time the same linear form $\sum_Aw_i-\sum_{A'}w_i$ is maximized. Among all maximizers take the one with least $\sum_{i,t}(w_i(t)-t/2)^2$.
+
+For $t<t'$ replace $w(t)$ and $w(t')$ by their coordinatewise minimum and maximum. The difference constraints are preserved, the bounds are preserved because they increase with $t$, and the sum of the two objective values does not change. So both are again maximizers. If $w_i(t)>w_i(t')$ for some $i$, the sum of squares would decrease by at least $(t'-t)(w_i(t)-w_i(t'))$. Hence $w_i$ is nondecreasing. The functions $t-w_i(t)$ satisfy the same type of constraints, with $p_i$ replaced by $1-p_i$ and the edges reversed, and have the same sum of squares. So they are nondecreasing too. This is (\ref{mono}).
+
+\emph{Step 2. No rise after a fall.} Let $0=t_0<\dots<t_q=1$ be the distinct times, $\ell_j=t_j-t_{j-1}$ and $v_{ij}=r_i(t_j)-r_i(t_{j-1})\in[0,\ell_j]$. Among all optimal solutions with (\ref{mono}), where now $y$ on $H$ may vary as well, take one with largest $\sum_{i,j}r_i(t_j)$. For an edge $e=il$ of $H$ put $g_e(t)=r_i(t)+r_l(t)-t$. By optimality $y_e=\max_jg_e(t_j)$. The endpoints $t_0,t_q$ account for the lower bounds in (\ref{M}).
+
+Suppose that $g_e$ falls at step $j$, rises at step $k>j$ and is constant in between. Let $i$ be an end of $e$ of degree at most two. Then $v_{ij}<\ell_j$ and $v_{ik}>0$. Move a small mass $\varepsilon$ from $v_{ik}$ to $v_{ij}$. This raises $r_i$ by $\varepsilon$ at the times $t_j,\dots,t_{k-1}$ and nowhere else. There $g_e$ was strictly below its maximum, so $y_e$ need not change. At most one other edge of $H$ meets $i$, and its value rises by at most $\varepsilon$. Each of these times belongs to a hub, so the cost at the hubs falls by at least $\varepsilon$. The new solution is optimal and has a larger $\sum r_i(t_j)$, a contradiction. So all rises of $g_e$ come before all falls, and
+\begin{equation}\label{sum}
+ y_e=\sum_{j=1}^q\pos{v_{ij}+v_{lj}-\ell_j}.
+\end{equation}
+
+\emph{Step 3. The law.} Choose a uniform point of $[0,1]$. A hub with marginal $1-t$ is absent on $[0,t]$. In the interval $(t_{j-1},t_j]$ a vertex $i\in A$ is present on the initial segment of length $v_{ij}$, and $i\in A'$ on the final segment of length $v_{ij}$. Then $i$ has marginal $\sum_jv_{ij}=x_i$. The probability that $i$ is present and a hub is absent is $r_i(t)$. Two adjacent vertices of $H$ overlap in the $j$-th interval on a set of length $\pos{v_{ij}+v_{lj}-\ell_j}$, so (\ref{sum}) gives the pair probabilities $y_e$. The cost is $L_T(x)$.\hfill$\square$
+
+\section{A graph with seven vertices: proof of Theorem \ref{seven}}
+Let $a,b$ be the centers of $H$, let $a_1,a_2$ and $b_1,b_2$ be their leaves and let $h$ be the universal vertex. Start from the triangle $hab$, join $a_1,a_2$ to the ends of $ha$ and $b_1,b_2$ to the ends of $hb$. So $G$ is a 2-tree.
+
+Let all marginals be $\frac12$. Put $y_{ha}=y_{hb}=\frac12$ and $y=0$ on all other edges. Every triangle contains $ha$ or $hb$, so (\ref{tri}) holds, and (\ref{M}) holds too. The sum is $1$. Hence $L_T\le1$.
+
+At these marginals $\Pr[X_i=X_j=1]=\Pr[X_i=X_j=0]$ for every edge, so the cost is half the expected number of edges with $X_i=X_j$. This number is at least $3$ for every binary vector. If $a$ and $b$ both agree with $h$, the edges $ha,hb,ab$ count. If exactly one of them agrees, say $a$, then $ha$ counts, and for each leaf $b_i$ one of $hb_i$, $bb_i$ counts. If neither agrees, $ab$ counts, and so does one edge at each of the four leaves. So $L_G\ge\frac32$. Equality holds for the uniform mixture of the set $\{h,a,b\}$ and its complement.\hfill$\square$
+
+\begin{proof}[Proof of Corollary \ref{c4}]
+Sufficiency is Theorem \ref{hubs}. For necessity let $ab$ be an edge of $H$ whose ends have degree at least three, and choose two further neighbours of each. These four vertices are distinct, and there is no edge between them, since $H$ is bipartite without a cycle of length four. With one hub they induce the graph of Theorem \ref{seven}. Give all other vertices marginal zero. Then all variables at those vertices vanish, their triangles impose nothing beyond (\ref{M}), and the gap remains.
+\end{proof}
+
+By a theorem of Michini on cut polytopes \cite{mi}, the inequalities $\sum_{e\in C}y_e\ge\sum_{i\in C}x_i-\frac{|C|-1}2$ for all odd cycles $C$, added to (\ref{M}), are sufficient for every $x$ and all nonnegative edge weights if and only if $G$ has no subdivision of $K_4$ in which the four cycles that come from triangles are odd. Bipartite graphs with a universal vertex have no such subdivision, since all their odd cycles pass through one vertex. So longer odd cycles repair Problem~4. They do not replace (\ref{two}) for odd wheels.
+
+\section{Hubs with a common marginal: proof of Theorem \ref{cone}}\label{conesec}
+\emph{Necessity.} Let $H$ contain $D_m$ as an induced subgraph, with $2\le m\le p+1$. Give marginal $\frac12$ to the vertices of $D_m$ and to $m-1$ hubs, and marginal $0$ to all other vertices. We show
+\begin{equation}\label{gapm}
+ L_T(x)\le\frac{m^2-2}2,\qquad L_G(x)\ge\frac{m^2-1}2 .
+\end{equation}
+For the first bound put $y=\frac12$ on the $m(m-2)$ edges $c_id_j$ and on the $2(m-1)$ edges from $a$ and $b$ to the $m-1$ hubs, and $y=0$ elsewhere. The triangles with three marginals $\frac12$ consist of a hub and an edge of $D_m$, and each of these contains an edge with $y=\frac12$. For the second bound we claim that every vertex set of $D_m$ and the $m-1$ hubs contains at least
+\[
+ m(\alpha+\beta)+(m-1)\Big(\sum_i\gamma_i+\sum_j\delta_j\Big)+(m+1)\eta-m^2
+\]
+edges, where $\alpha,\beta,\gamma_i,\delta_j\in\{0,1\}$ indicate the vertices $a,b,c_i,d_j$ and $\eta$ is the number of hubs in the set. The mean of this bound is $\frac{m^2-1}2$. Both sides are affine in $\eta$, so it suffices to compare them for $\eta=0$ and $\eta=m-1$. Let $e$ be the number of edges inside $D_m$. For $\eta=0$ the difference is
+\[
+ \alpha\beta+\sum_i(1-\alpha)(1-\gamma_i)+\sum_j(1-\beta)(1-\delta_j)+\sum_{c_id_j\in E}(1-\gamma_i)(1-\delta_j)\ \ge\ 0 .
+\]
+For $\eta=m-1$ it is $e-\alpha-\beta+1$, which is negative only if $\alpha=\beta=1$ and $e=0$. But then $ab$ is an edge of the set.
+
+\emph{Sufficiency. The two values.} A hub with marginal $0$ or $1$ has all its variables fixed by (\ref{M}), and its triangles impose nothing beyond (\ref{M}). It contributes the same number to $L_T$ and $L_G$. If there are no other hubs, the rest is the bipartite graph $H$, for which (\ref{M}) suffices \cite{bo}. So let there be $q\ge1$ hubs, $q\le p$, all with marginal $1-t$ and $0<t<1$. Put $r_i=x_i-y_{i,\mathrm{hub}}$ as in (\ref{r}). For fixed $y$ on $H$ each hub can be optimized separately, so we may take the same $r$ for all of them. For an edge $e=ij$ of $H$ let
+\[
+ c_e=\pos{x_i+x_j-1},\qquad M_e=\max(t,\,x_i+x_j-1+t)=c_e+t,\qquad m_e=\min(t,\,x_i+x_j-1+t).
+\]
+By (\ref{r}), and up to the constant from the other hubs, $L_T(x)$ is the least value of
+\[
+ \Psi(r)=q\sum_{i\in V(H)}(x_i-r_i)+\sum_{ij\in E(H)}\max(c_{ij},\,r_i+r_j-t)
+ \quad\text{over the box}\quad \pos{x_i+t-1}\le r_i\le\min(x_i,t).
+\]
+Let $A$ and $B$ be the parts of $H$. Let $r$ be a point of the box with
+\begin{equation}\label{valley}
+ r_i+r_j\ge m_{ij}\qquad\text{for all }ij\in E(H).
+\end{equation}
+Then some law has cost $\Psi(r)$. Choose a uniform point of $(0,1]$. The hubs are absent on $(0,t]$ and present on $(t,1]$. A vertex $a\in A$ is present on initial segments of these two intervals, of lengths $r_a$ and $x_a-r_a$. A vertex $b\in B$ is present on final segments, of lengths $r_b$ and $x_b-r_b$. With $\sigma=r_a+r_b$, both ends of an edge $ab$ are present with probability $\pos{\sigma-t}+\pos{x_a+x_b-1+t-\sigma}$. This is $\sigma-t$ if $\sigma\ge M_{ab}$, and $c_{ab}$ if $m_{ab}\le\sigma\le M_{ab}$. In both cases it equals $\max(c_{ab},\sigma-t)$.
+
+\emph{Choice of $r$.} Among all minimizers of $\Psi$ take those with the largest $\sum_{i\in A}r_i$, and among these one with the largest $\sum_{i\in B}r_i$. We show that it satisfies (\ref{valley}) if $H$ has no induced $D_m$ with $m\le q+1$. Suppose that $r_a+r_b<m_{ab}$ for an edge with $a\in A$ and $b\in B$. As $r_b\ge0$ and $r_b\ge x_b+t-1$, we have $r_a<t$ and $r_a<x_a$. So $r_a$ can be raised, and in the same way $r_b$. Let
+\[
+ C=\{u\in N(a):r_a+r_u\ge M_{au}\},\qquad D=\{v\in N(b):r_b+r_v\ge M_{bv}\}.
+\]
+Then $b\notin C$ and $a\notin D$. If $r_a$ alone grows by a small $\tau>0$, the value of $\Psi$ changes by $\tau(|C|-q)$. By the choice of $r$ this is positive, so $|C|\ge q+1$. In the same way $|D|\ge q+1$, since raising $r_b$ does not change the sum over $A$.
+
+Let $u\in C$ and $v\in D$. Then
+\begin{equation}\label{cross}
+ r_u+r_v=(r_a+r_u)+(r_b+r_v)-(r_a+r_b)>M_{au}+M_{bv}-m_{ab}\ge\max(t,\,x_u+x_v-1+t).
+\end{equation}
+For the last step use the first entries of the two maxima and of the minimum for the bound $t$, and the second entries for the other one. So if $uv$ is an edge, then $r_u+r_v>M_{uv}$. Moreover $r_u>0$ and $r_u>x_u+t-1$, because $r_a+r_u\ge M_{au}$ and $r_a<\min(x_a,t)$.
+
+Choose $D'\subseteq D$ with $|D'|=q+1$. Raise $r_a$ by a small $\tau>0$ and lower $r_u$ by $\tau$ for all $u\in C$. The sums on the edges $au$ with $u\in C$ do not change. On the other edges at $a$ the sum was below $M$, so their terms do not change. By (\ref{cross}) the term of every edge between $C$ and $D'$ falls by $\tau$, and no other term grows. With $e(C,D')$ for the number of these edges, $\Psi$ changes by at most $\tau\big(q(|C|-1)-e(C,D')\big)$. By the choice of $r$ this is positive. Hence the number of pairs in $C\times D'$ that are not edges of $H$ is
+\[
+ |C|(q+1)-e(C,D')\ >\ |C|(q+1)-q(|C|-1)\ =\ |C|+|D'|-1 .
+\]
+The graph of these pairs has $|C|+|D'|$ vertices and at least as many edges, so it contains a cycle. A shortest cycle has no chord. It has length $2m$ with $2\le m\le|D'|=q+1$. Together with $a$ and $b$ its vertices induce $D_m$ in $H$, a contradiction.\hfill$\square$
+
+\section{Hubs with different marginals: proof of Theorem \ref{dist}}\label{distsec}
+Let $a_1b_1a_2b_2$ be the cycle of $W$ and let $w,z,w',z'$ be the leaves at $a_1,b_1,a_2,b_2$. Every vertex of $W$ has degree at most three, so $D_m$ with $m\ge3$ does not occur. An induced $D_2$ would need an edge between two vertices of degree three, and its four other vertices would contain the two remaining vertices of the cycle, which are adjacent. So it does not occur either.
+
+Let the hubs $h,h'$ have marginals $\frac23$ and $\frac13$. Give marginal $\frac13$ to $a_1,b_1,w,z$ and $\frac23$ to $a_2,b_2,w',z'$. Put $y=\frac13$ on the edges
+\[
+ a_2b_2,\ a_2w',\ b_2z',\ \ ha_1,\ hb_1,\ ha_2,\ hb_2,\ hw',\ hz',\ \ h'a_2,\ h'b_2
+\]
+and $y=0$ on all others. This satisfies (\ref{M}) and (\ref{tri}), so $L_T\le\frac{11}3$. On the other hand every vertex set contains at least
+\begin{equation}\label{W}
+ 2(a_1+b_1)+3(a_2+b_2)+w+z+2(w'+z')+5h+3h'-9
+\end{equation}
+edges, where the letters now stand for the indicators. The mean is $4$, so $L_G\ge4$.
+
+It remains to prove (\ref{W}). With $c$ hubs present, subtract the edges at the hubs. The constant $5h+3h'-9$ is $-9$ without hubs, at most $-4$ with one hub and $-1$ with both. So it is enough that the number of edges inside $W$ is at least $\sum_i(\nu_i-c)s_i-\varphi_c$ with $\nu=(2,2,3,3,1,1,2,2)$ in the order of (\ref{W}), $s$ the indicator, and $\varphi_0=9$, $\varphi_1=4$, $\varphi_2=1$. For every $\theta\in[0,1]^{E(W)}$,
+\[
+ \sum_i(\nu_i-c)s_i\le\sum_{ij}\theta_{ij}(s_i+s_j)+\sum_i\pos{\nu_i-c-\theta(i)}\le\sum_{ij}s_is_j+\Phi_c(\theta),
+\]
+where $\theta(i)$ is the sum of $\theta$ over the edges at $i$ and $\Phi_c$ is defined in (\ref{phi}) below. The value $\Phi_c(\theta)=\varphi_c$ is attained for $c=0$ by $\theta=1$ except $\theta_{a_1b_1}=0$, for $c=1$ by $\theta=1$ on $a_2w',b_2z',a_1b_2,a_2b_1$ and $0$ elsewhere, and for $c=2$ by $\theta=1$ on $a_2b_2$ and $0$ elsewhere.\hfill$\square$
+
+\medskip
+The reason for the gap is visible in the following criterion, which is a statement about $H$ alone. For $\nu\in\mathbb R^{V(H)}$ and $\theta\in[0,1]^{E(H)}$ write $\theta(i)$ for the sum of $\theta_e$ over the edges at $i$, and put
+\begin{equation}\label{phi}
+ \Phi_c(\theta)=\sum_{e}\theta_e+\sum_i\pos{\nu_i-c-\theta(i)} .
+\end{equation}
+\begin{prop}\label{chain}
+Let $H$ be bipartite, let $p\ge1$ and let $G$ be $H$ joined to $p$ independent vertices. Then $\pi(T(G))=X(f)$ if and only if for every $\nu$ there are $\theta^0\ge\theta^1\ge\dots\ge\theta^p$ such that $\theta^c$ minimizes $\Phi_c$ for every $c$.
+\end{prop}
+\begin{proof}
+Let the hubs have marginals $1-t_k$ with $0=t_0\le t_1\le\dots\le t_{p+1}=1$, and let $\ell_c=t_{c+1}-t_c$ for $0\le c\le p$. Step 1 in the proof of Theorem \ref{hubs} holds for every bipartite $H$. With $\delta_{ic}=r_i(t_{c+1})-r_i(t_c)$ it shows that $L_T(x)$ is the least value of
+\[
+ \sum_{c}c\sum_i\delta_{ic}+\sum_{ab\in E(H)}\max_{0\le k\le p+1}\ \sum_{c<k}(\delta_{ac}+\delta_{bc}-\ell_c)
+ \qquad\text{over}\quad 0\le\delta_{ic}\le\ell_c,\ \ \sum_c\delta_{ic}=x_i .
+\]
+The same expression with $\sum_c\pos{\delta_{ac}+\delta_{bc}-\ell_c}$ in place of the maximum has the least value $L_G(x)$. The law in Step 3 shows one direction. For the other one take an optimal law for which the number of hubs has the largest second moment. If two atoms had sets of hubs that are not nested, we could move the same small mass to their intersection and their union. Let $a\ge b$ be the sizes of the subsets of $V(H)$ in the two atoms, let $A$ and $B$ be the corresponding sets of hubs, and combine $A\cap B$ with the subset of size $a$ and $A\cup B$ with the other one. Per unit of mass the cost changes by $-(a-b)|A\setminus B|\le0$, while the second moment grows by $2|A\setminus B||B\setminus A|>0$. So the sets of hubs are nested. Then $c$ hubs are present on an event of probability $\ell_c$. If $i$ is present on a part $\delta_{ic}$ of it, the ends of $ab$ are both present there with probability at least $\pos{\delta_{ac}+\delta_{bc}-\ell_c}$.
+
+Fix all $\ell_c$. Both values are optimal values of linear programs with $x$ on the right-hand side, hence convex and piecewise linear on the cube. So they are equal for all $x$ if and only if the least values of $L(x)-\nu\cdot x$ are equal for all $\nu$. In both problems $x$ is then eliminated, and only $0\le\delta_{ic}\le\ell_c$ remains. For $L_T$ write the maximum over $k$ at each edge $ab$ as the maximum over the probability distributions $\mu_{ab}$ on $\{0,\dots,p+1\}$ of the mean, and put $\theta^c_{ab}=\mu_{ab}(\{k>c\})$. The objective becomes
+\[
+ \sum_c\Big(\sum_i\delta_{ic}\big(c+\theta^c(i)-\nu_i\big)-\ell_c\sum_e\theta^c_e\Big).
+\]
+It is linear in $\delta$ and in the distributions, so by linear programming duality the minimum over $\delta$ and the maximum can be exchanged. For fixed $\theta^0,\dots,\theta^p$ the minimum over $\delta$ is $-\sum_c\ell_c\Phi_c(\theta^c)$, because $\delta_{ic}$ contributes $-\ell_c\pos{\nu_i-c-\theta^c(i)}$. The sequences $\theta^0\ge\dots\ge\theta^p$ with values in $[0,1]$ are exactly those that arise from distributions $\mu$. So the least value for $L_T$ is the largest value of $-\sum_c\ell_c\Phi_c(\theta^c)$ over all these sequences. For $L_G$ the positive part $\pos{u}$ is the maximum of $\theta u$ over $\theta\in[0,1]$, separately for every $c$, and the least value is $-\sum_c\ell_c\min\Phi_c$. If the $\ell_c$ are positive, the two values agree if and only if some decreasing sequence minimizes every $\Phi_c$. Such a sequence gives equality for all $\ell$.
+\end{proof}
+For $W$ and the weights $\nu$ above, use $\pos u\ge u$ at the vertices of a set $T$ and $\pos u\ge0$ elsewhere. With $T$ equal to $\{a_2,b_2,w,z,w',z'\}$, $\{a_1,b_1,w',z'\}$ and $\{a_2,b_2\}$ this gives
+\[
+ \Phi_0(\theta)\ge9+\theta_{a_1b_1},\qquad \Phi_1(\theta)\ge4+\theta_{a_2b_2}-\theta_{a_1b_1},\qquad \Phi_2(\theta)\ge2-\theta_{a_2b_2} .
+\]
+So minimizers satisfy $\theta^0_{a_1b_1}=0$, $\theta^1_{a_2b_2}\le\theta^1_{a_1b_1}$ and $\theta^2_{a_2b_2}=1$, which excludes a decreasing sequence. For any two values of $c$, however, there are minimizers that decrease. Let $\theta^0,\theta^1,\theta^2$ be the ones given above. Then $\theta^0\ge\theta^1$ and $\theta^0\ge\theta^2$. For the values $1$ and $2$ replace $\theta^1$ by the function that is $1$ on $a_1b_1$, $a_2b_2$, $a_2w'$, $b_2z'$ and $0$ elsewhere, which also gives $\Phi_1=4$. Hence the criterion cannot be checked on pairs of values of $c$.
+
+\emph{The other triangle inequalities.} For a triangle $ijk$ the inequalities $y_{ij}+y_{ik}-y_{jk}\le x_i$ and the two obtained by exchanging the vertices are also valid, but they are not part of $T(G)$ in \cite{hk}. The point given above for $W$ satisfies all of them, so the bounds $\frac{11}3$ and $4$ remain if they are added. The graphs $D_m$ behave differently. The graph $D_2$ with one hub is a 2-tree. For a triangle, (\ref{M}) and the four triangle inequalities describe the convex hull of the points $(x,(x_ix_j)_{ij})$ with $x\in\{0,1\}^3$ \cite{pa}, and laws on the triangles of a 2-tree that agree on common edges can be combined into one law. So the gap disappears. For $D_m$ with $m-1$ hubs the gap at the point of Section \ref{conesec}, where all marginals are $\frac12$, disappears too, for every $m\ge2$. We have just seen it for $m=2$. For $m\ge3$ let $A$, $B$, $C$, $D$, $E$ be the mean values of $y$ over the edge $ab$, over the edges $ac_i$ and $bd_j$, over the edges $c_id_j$, over the edges from the hubs to $a$ and $b$, and over the other edges at the hubs. Averaging one added inequality and two inequalities (\ref{tri}) over the triangles of each type gives
+\[
+ A\ge2D-\tfrac12,\qquad B\ge\tfrac12-D-E,\qquad C\ge\tfrac12-2E .
+\]
+In the sum $A+2mB+m(m-2)C+2(m-1)D+2m(m-1)E$ of all $y_e$, these bounds cancel $D$ and $E$, and what remains is $\frac{m^2-1}2$, the lower bound for $L_G$ in (\ref{gapm}). The value is attained by the law that selects one of the two sides of $D_m$ with probability $\frac12$ each, and the hubs independently with probability $\frac12$ each. For it $D=E=\frac14$ and $A=B=C=0$. We have not studied this stronger relaxation further.
+
+\emph{What remains open.} Theorem \ref{hubs} gives a sufficient condition for any number of hubs and all marginals, and Theorem \ref{cone} a necessary one. Neither is both.
+\begin{itemize}
+\item \emph{Two hubs, further graphs.} A search over all connected bipartite graphs with at most nine vertices, two hubs and random marginals found four graphs with a gap, besides $D_2$, in whose proper induced subgraphs it found none: $D_3$, $W$ and two graphs with nine vertices and ten edges. The first is $K_{2,3}$ with a leaf at each vertex of the larger side and at one vertex of the smaller side. The second consists of two cycles of length four with a common edge $uv$, and leaves at both further neighbours of $u$ and at one further neighbour of $v$. The list does not end there. A row of three cycles of length four, each sharing an edge with the next, with one leaf at a corner of each end, fails as well and contains none of the earlier graphs. There are two such graphs, with ten vertices, since the two leaves can be on the same long side or on different ones. The program \texttt{hubs\_exact.py} checks the gap of each of these graphs with an exact certificate. Random marginals can miss gaps. So the search does not prove that these graphs are minimal, and the list for nine vertices may be incomplete. We do not know whether the whole list is finite.
+\item \emph{A characterization.} We do not have a characterization of $\pi(T(G))=X(f)$ for two or more hubs.
+\item \emph{Complete tripartite graphs.} We do not know whether equality holds for all complete tripartite graphs. Here $H=K_{m,n}$ contains no induced $D_k$, so Theorem \ref{cone} gives equality when the hubs share their marginal. For arbitrary marginals we found no gap in about 43,000 random cases, nor for any integer vector $\nu$ in the relevant range when $(m,n,p)$ is $(3,3,2)$, $(3,3,3)$, $(3,4,2)$, $(4,4,2)$ or $(3,4,3)$, but we have no proof. The question is whether the functions $\Phi_c$ for $K_{m,n}$ always have minimizers $\theta^c$ that decrease in $c$. An arbitrary minimizer for one value of $c$ need not extend to the next.
+\end{itemize}
+
+\section{Chordal graphs: proof of Theorem \ref{chordal}}\label{chsec}
+\emph{Reduction.} Equality passes to induced subgraphs, and $K_4$ fails, by Proposition \ref{nec} below. Laws on two graphs with one common vertex can be combined, so $L_T$ and $L_G$ add up over the blocks of $G$. A block that is an edge causes no gap. Blocks of chordal graphs are chordal. A 2-connected chordal graph without $K_4$ is a 2-tree. Indeed, a chordal graph has a vertex whose neighbours are pairwise adjacent. Here it has exactly two neighbours, by 2-connectivity and since there is no $K_4$. Removing it leaves an edge or a smaller chordal graph. This graph is again 2-connected, because the two neighbours are adjacent, so that a cut vertex of it would also be one before the removal. So we can repeat. Members of $\mathcal D$ are 2-connected. So let $G$ be a 2-tree with at least one triangle. Join each triangle to its three edges. This incidence graph of triangles and edges is a tree, because a new vertex adds one triangle node, joined to one old edge node and to two new ones.
+
+Let $e$ be an edge of $G$. Two triangles that lie in different branches of this tree at $e$ have no common vertex besides the ends of $e$. Indeed, for every vertex $z$ the nodes of the incidence tree that contain $z$ form a connected subtree. This is preserved when a new vertex is attached to an edge. If triangles in two branches at $e$ contain $z$, then the path between them passes through $e$, so $z$ is an end of $e$. Consequently, if we go through the triangles in the order of their distance from a given subtree, each one adds exactly one new vertex, and it is attached at one edge. In this way every set of triangles that is connected through common edges forms a 2-tree, and $G$ arises from it by attaching vertices to edges.
+
+\emph{In and Out.} Let $e$ be an edge of a triangle $t$. We define two relations by recursion over the part of the incidence tree that lies beyond $e$ when seen from $t$.
+\begin{itemize}
+\item $\mathrm{In}(e,t)$ holds if $e$ lies in at least two triangles besides $t$, or in exactly one triangle $r$ besides $t$ and both other edges $a$ of $r$ satisfy $\mathrm{Out}(a,r)$.
+\item $\mathrm{Out}(e,t)$ holds if $e$ lies in a triangle $r\ne t$ with an edge $a\ne e$ that satisfies $\mathrm{In}(a,r)$.
+\end{itemize}
+\begin{lem}\label{unroll}
+$G$ has an induced subgraph in $\mathcal D$ if and only if some triangle $t$ has two edges $e\ne a$ with $\mathrm{In}(e,t)$ and $\mathrm{In}(a,t)$.
+\end{lem}
+\begin{proof}
+Suppose that $t$ is such a triangle. Take it as a connector, and treat $e$ as follows and $a$ in the same way. If $\mathrm{In}(e,t)$ holds by the first alternative, take two of the further triangles at $e$. Then $e$ is a heavy edge. Otherwise take $r$ as a center. Each of its other edges $a'$ has $\mathrm{Out}(a',r)$. Take a triangle that shows this as the next connector and continue with its edge for which $\mathrm{In}$ holds. The process moves away from $t$ in the incidence tree, so it ends. The triangles taken are connected in that tree, and each one adds exactly one new vertex. Hence no vertices are identified by accident, and the triangles form a member $F$ of $\mathcal D$. The subgraph of $G$ induced on $V(F)$ is chordal without $K_4$, so it has at most $2|V(F)|-3$ edges. The 2-tree $F$ has that many. So $F$ is induced.
+
+Conversely, let $F\in\mathcal D$ be an induced subgraph of $G$. Its triangles are triangles of $G$ and form a connected part of the incidence tree of $G$. So $G$ arises from $F$ by attaching vertices to edges. Both relations are preserved in each such step. For the second alternative of $\mathrm{In}$ this holds because a further triangle at $e$ makes the first one true. It remains to see that in a member of $\mathcal D$ every connector $t$ satisfies $\mathrm{In}(e,t)$ for both of its shared edges $e$. Remove from $S$ the edge that belongs to $t$. We use induction on the number of nodes in the component that contains the object at $e$. If this object is a heavy edge, the two extra triangles give the first alternative. Otherwise it is a center $r$, and $r$ is the only triangle besides $t$ at $e$. At each other edge $a$ of $r$ there is a further connector $t'$. By induction $\mathrm{In}(a',t')$ holds for the other shared edge $a'$ of $t'$. So $\mathrm{Out}(a,r)$ holds, and the second alternative is satisfied.
+\end{proof}
+\emph{Linear time.} The blocks and an order in which vertices with pairwise adjacent neighbours are removed, or the information that $G$ is not chordal, are found in linear time \cite{rtl}. A vertex with at least three neighbours at the time of its removal shows a $K_4$. Otherwise each vertex has at most two later neighbours, so an edge is found in constant time from its earlier end, and the order gives the incidence tree, which has a linear number of nodes. The two relations are computed for all pairs by one pass towards a root and one pass back. For each edge $e$ keep the list of its triangles and the number of those triangles $r$ that have an edge $a\ne e$ with $\mathrm{In}(a,r)$, as far as they are known in the pass. For $\mathrm{Out}(e,t)$ subtract the contribution of $t$ from this number. $\mathrm{In}(e,t)$ holds if $e$ lies in at least three triangles. If there are exactly two, the other one is read from the list, and the values of $\mathrm{Out}$ at its two other edges decide. So each pair takes constant time.
+
+\emph{Necessity.} Let $F\in\mathcal D$ have $k$ centers. We show $\mathrm{bip}(F)>\nu^*(F)$ and use Proposition \ref{nec}. The $k+2$ heavy edges, together with one edge of each center, chosen in the direction of a fixed leaf of $S$, meet all triangles. For a connector consider its end that is farther from the fixed leaf. The edge taken there is the edge shared with the connector. So $\nu^*(F)\le2k+2$.
+
+Let $M$ be the set of edges inside the two classes of a partition of $V(F)$. Every triangle contains one or three edges of $M$. The edges of the two extra triangles at a heavy edge $e$ include at least one edge of $M$, and at least two if $e\notin M$. Every center contains at least one. These groups are disjoint, so $|M|\ge2k+2$. Suppose that equality holds. Then $M$ consists of all heavy edges and exactly one edge of each center. Each connector contains one or three edges of $M$. Its third edge is not in $M$, so exactly one of its two shared edges is. Every edge of $M$ is a shared edge of exactly one connector. Hence $|M|=2k+1$, a contradiction. So $\mathrm{bip}(F)\ge2k+3$.
+
+\emph{Sufficiency: two facts on one triangle.} Let $q,u,v$ satisfy (\ref{M}) for the pairs $ij,ik,jk$, and put $s=x_i+x_j+x_k-1$. Here $q$ belongs to $ij$, $u$ to $ik$ and $v$ to $jk$. A law of $(X_i,X_j,X_k)$ with these pair probabilities exists if and only if
+\begin{equation}\label{adm}
+ q+u+v\ge s,\qquad q+u-v\le x_i,\qquad q+v-u\le x_j,\qquad u+v-q\le x_k .
+\end{equation}
+Indeed, the law is determined by the probability $\tau$ that all three are present, and its eight probabilities are nonnegative if and only if
+\[ \max(0,\,q+u-x_i,\,q+v-x_j,\,u+v-x_k)\ \le\ \tau\ \le\ \min(q,\,u,\,v,\,q+u+v-s). \]
+Given (\ref{M}), such a $\tau$ exists exactly under (\ref{adm}).
+\begin{itemize}
+\item[(F1)] If $q+u+v=s$, then (\ref{adm}) holds. For instance $q+u-v\le x_i$ means $2v\ge x_j+x_k-1$, which follows from $v\ge\pos{x_j+x_k-1}$. The other two are similar.
+\item[(F2)] If $q+u+v\ge s$ and two of the three values are at their lower bounds in (\ref{M}), then (\ref{adm}) holds. By symmetry let $q=\pos{x_i+x_j-1}$ and $v=\pos{x_j+x_k-1}$. Then $v-q\le\pos{x_k-x_i}$, and with $u\le\min(x_i,x_k)$ this gives $u+v-q\le x_k$. Exchanging $i$ and $k$ gives $q+u-v\le x_i$. For $q+v-u\le x_j$ note that $q\le x_j$ and $v\le x_j$, which settles the case that $q$ or $v$ vanishes. If both are positive, then $q+v-u\le(x_i+2x_j+x_k-2)-(x_i+x_k-1)=2x_j-1\le x_j$.
+\end{itemize}
+
+\emph{Pieces.} Fix $x$. For an edge $e$ of a triangle $t$ let the \emph{piece} of $t$ at $e$ consist of $t$ and of everything beyond the other two edges of $t$. For $q$ in the interval $I_e$ given by (\ref{M}) let $\varphi_T(q)$ be the least sum of $y$ over the edges of the piece other than $e$, subject to (\ref{M}), (\ref{tri}) and $y_e=q$. Let $\varphi_G(q)$ be the least expected number of these edges inside a random set with marginals $x$ and probability $q$ for the pair $e$. For an edge $a$ of $t$ let $\psi_T(u)$ and $\psi_G(u)$ be $u$ plus the sum of the functions $\varphi_T$, respectively $\varphi_G$, of the pieces at $a$ of all triangles other than $t$. Laws that agree on the pair $a$ can be combined, so $\psi_G(u)$ is a cost that a law attains.
+
+Suppose that no triangle has two edges with $\mathrm{In}$. We prove two statements together by induction over the incidence tree.
+\begin{itemize}
+\item[(P)] For the piece of $t$ at $e$ there are $\kappa\in I_e$ and $c$ with $\varphi_T(q)\ge c+\pos{\kappa-q}$ on $I_e$ and $\varphi_G(\kappa)\le c$. If neither other edge $a$ of $t$ has $\mathrm{In}(a,t)$, then $\varphi_G(q)\le c$ for $q\ge\kappa$. If not both have $\mathrm{Out}(a,t)$, then $\varphi_G(q)\le c+\kappa-q$ for $q\le\kappa$.
+\item[(E)] For an edge $a$ of $t$ there are $\alpha\in I_a$ and $m$ with $\psi_T(u)\ge m+\pos{u-\alpha}$ on $I_a$ and $\psi_G(\alpha)\le m$. If $\mathrm{Out}(a,t)$ fails, then $\psi_G(u)\le m+u-\alpha$ for $u\ge\alpha$. If $\mathrm{In}(a,t)$ fails, then $\psi_G(u)\le m$ for $u\le\alpha$.
+\end{itemize}
+
+\emph{Proof of} (E). If $t$ is the only triangle at $a$, let $\alpha=m$ be the lower end of $I_a$. If there is exactly one other triangle, (P) for it gives (E) with $\alpha=\kappa$ and $m=\kappa+c$. Suppose there are several others, $r_1,\dots,r_p$, with constants $\kappa_l,c_l$. Then $\mathrm{In}(a,t)$ holds and also $\mathrm{In}(a,r_l)$ for every $l$. By assumption no other edge of $r_l$ has $\mathrm{In}$, so the piece of $r_l$ has $\varphi_G\le c_l$ to the right of $\kappa_l$. Take $\alpha=\max\kappa_l$ and $m=\alpha+\sum c_l$. The lower bound holds because $u+\sum_l\pos{\kappa_l-u}\ge\max(u,\alpha)=\alpha+\pos{u-\alpha}$, and $\psi_G(u)\le u+\sum c_l=m+u-\alpha$ for $u\ge\alpha$.
+
+\emph{Proof of} (P). Let $e=ij$ and $t=ijk$, and let (E) hold for $ik$ with $(\alpha,m)$ and for $jk$ with $(\beta,m')$. Let $\ell$ be the lower end of $I_e$ and put
+\[
+ \kappa=\max(\ell,\ s-\alpha-\beta),\qquad c=m+m'.
+\]
+Then $\kappa\in I_e$, since $\alpha\ge x_i+x_k-1$ and $\beta\ge0$ give $s-\alpha-\beta\le x_j$, and similarly for $x_i$. The lower bound holds because $u+v\ge s-q$ implies $\pos{u-\alpha}+\pos{v-\beta}\ge\pos{s-q-\alpha-\beta}$. For the upper bounds we choose $u$ and $v$ with (\ref{adm}). Then the costs $\psi_G(u)$ and $\psi_G(v)$ add up.
+
+Let $q\le\kappa$ and $\kappa=s-\alpha-\beta$. We need this case for $q=\kappa$, and for $q<\kappa$ only under the assumption of the last claim, that one of the two edges, say $jk$, does not have $\mathrm{Out}$. Take $u=\alpha$ and $v=s-q-\alpha\ge\beta$. Here $v\le x_j$ follows from $\alpha\ge x_i+x_k-1$, and $v\le x_k$ from $q\ge x_i+x_j-1$. By (F1) the choice is admissible, and the cost is at most $c+v-\beta=c+\kappa-q$, by (E) for $v>\beta$ and because $\psi_G(\beta)\le m'$ for $v=\beta$.
+
+Let $q=\kappa=\ell>s-\alpha-\beta$. One of the edges, say $jk$, does not have $\mathrm{In}$. Take $u=\alpha$ and let $v\le\beta$ be the larger one of $s-\ell-\alpha$ and the lower end of $I_{jk}$. Use (F1) in the first case and (F2) in the second. The cost is at most $c$.
+
+Let $q\ge\kappa$ and suppose that neither edge has $\mathrm{In}$. All $u\le\alpha$ and $v\le\beta$ have cost at most $c$. If the lower ends of $I_{ik}$ and $I_{jk}$ have a sum of at least $s-q$, take them and use (F2). Otherwise choose $u$ and $v$ with $u+v=s-q$, which is possible since $\alpha+\beta\ge s-q$, and use (F1).
+
+\emph{Conclusion.} Let $e$ be an edge in exactly one triangle. By (P), $q+\varphi_T(q)\ge\kappa+c$ for all $q\in I_e$, and a law attains the cost $\kappa+c$. So $L_T(x)=L_G(x)$.\hfill$\square$
+
+\medskip
+No member of $\mathcal D$ contains another one as a proper induced subgraph. In a member, only the heavy edges lie in three triangles, and only the centers have three edges that lie in further triangles. A second member $F'$ inside $F$ therefore has its heavy edges, with all three triangles, among those of $F$. The extra triangles lead no further, so connectors of $F'$ are connectors of $F$, and centers of $F'$ are centers of $F$. Following them, $F'$ contains with each center all its connectors, and $F'=F$. So a list of forbidden induced subgraphs for Problem 2 must be infinite.
+
+\section{Triangles without common edges: proof of Theorem \ref{share}}\label{shsec}
+Graphs whose clique matrix is balanced, that is, has no submatrix equal to the incidence matrix of an odd cycle, are called balanced \cite{bdls}. That is the condition in the theorem. A cycle $C$ of length three does not occur here, since its edges would lie in two triangles.
+
+\emph{Necessity.} Let $C$ be an odd cycle as in the theorem and let $F$ be the subgraph induced on its vertices. Every edge of $G$ lies in only one maximal clique. So no edge of $C$ lies in a triangle of $F$. The triangles of $F$ have no common edges, so $\nu^*(F)$ is their number. A set of edges whose removal makes $F$ bipartite contains an edge of each triangle and also an edge of $C$. So $\mathrm{bip}(F)>\nu^*(F)$, and Proposition \ref{nec} applies.
+
+\emph{Sufficiency.} Every edge lies in exactly one maximal clique, so the linear program for $L_T$ splits. For a triangle with $s=x_i+x_j+x_k$ its value is the larger one of $s-1$ and the sum of the three terms $\pos{x_i+x_j-1}$. If two terms are positive, their sum is $s+x_i-2\le s-1$ for the common vertex $i$. If only one is positive, it is also at most $s-1$. If all three are positive, the sum is $2s-3$. It is always at least $2s-3$. Hence
+\[
+ L_T(x)=\sum_C\tau_{|C|}\Big(\sum_{i\in C}x_i\Big),\qquad \tau_2(s)=\pos{s-1},\quad \tau_3(s)=\max(0,\,s-1,\,2s-3),
+\]
+where $C$ runs over the maximal cliques with at least two vertices. This function is affine on every cell of the cube on which each sum $\sum_{i\in C}x_i$ lies between two given consecutive integers. We show that the clique matrix $A$ is totally unimodular. Then all vertices of the cells are binary. There $L_T$ equals the number of edges, as $\tau_3$ takes the values $0,0,1,3$. Mixing vertices gives $L_G\le L_T$ on each cell.
+
+By a theorem of Camion \cite{ca} it suffices that in every square submatrix of $A$ with even row and column sums the sum of all entries is divisible by four. The rows of $A$ have at most three ones. So each row of such a submatrix has two ones or none. The rows with two ones are the edges of a multigraph on the columns, in which all degrees are even. If the sum of the entries were not divisible by four, the number of its edges would be odd. The multigraph is a union of edge-disjoint cycles, where two parallel edges count as a cycle of length two, and one of them would be odd. It has at least three edges and gives a submatrix of $A$ that is the incidence matrix of an odd cycle. But $G$ is balanced.\hfill$\square$
+
+\section{A finite test: proof of Theorem \ref{grid}}\label{gridsec}
+The upper bounds in (\ref{M}) can be dropped in the definition of $L_T$. Indeed, replace a value $y_{ij}>x_i$, where $x_i\le x_j$, by $x_i$. A triangle inequality for $ijk$ still holds because $y_{jk}\ge x_j+x_k-1$. Linear programming duality then gives
+\[
+ L_T(x)=\max_\lambda\ \ell_\lambda(x),\qquad \ell_\lambda(x)=\sum_C\lambda_C\Big(\sum_{i\in C}x_i-1\Big),
+\]
+where $C$ runs over the edges and triangles of $G$, $\lambda\ge0$, and for each edge $e$ the sum of $\lambda_C$ over all $C\supseteq e$ is at most one. For a set $S$ of vertices let $c(S)$ be the number of edges inside $S$. Since $L_T\le L_G$, we have $\ell_\lambda(\one_S)\le c(S)$.
+
+Suppose $L_T=L_G$ on the grid and let $x\in[0,1]^n$. Some optimal law for $L_G(x)$ has at most $n+1$ atoms. Split atoms to obtain a list $S_0,\dots,S_n$, possibly with repetitions, with positive masses $p_j$. Let $\bar x$ be the mean of the uniform law on the list, which is a grid point. The uniform law is optimal at $\bar x$. Otherwise we could take a small equal mass from all entries, replace that part of the original law by a cheaper law with the same mean, and improve the original law. So
+\[
+ \frac1{n+1}\sum_jc(S_j)=L_G(\bar x)=L_T(\bar x)=\ell_\lambda(\bar x)=\frac1{n+1}\sum_j\ell_\lambda(\one_{S_j})
+\]
+for some $\lambda$. Every term satisfies $\ell_\lambda(\one_{S_j})\le c(S_j)$, hence all are equalities. Therefore $L_T(x)\ge\ell_\lambda(x)=\sum_jp_jc(S_j)=L_G(x)$.\hfill$\square$
+
+\medskip
+The test uses $(n+2)^n$ points. It decides each graph but gives no structural description, so we do not regard Problem 2 as solved.
+
+\section{Problem 2: a necessary condition that is not sufficient}\label{two2}
+For a graph $F$ let $\mathrm{bip}(F)$ be the least number of edges whose removal makes $F$ bipartite, and let $\nu^*(F)$ be the largest total weight of a fractional packing of triangles, in which each edge has load at most one. Every triangle contains a removed edge, so $\nu^*\le\mathrm{bip}$.
+\begin{prop}\label{nec}
+If $\pi(T(G))=X(f)$, then $G$ has no $K_4$, and $\mathrm{bip}(F)=\nu^*(F)$ for every induced subgraph $F$ of $G$.
+\end{prop}
+\begin{proof}
+Marginal zero outside $F$ shows that equality passes to induced subgraphs. The graph $K_4$ fails at $(1,1,1,3)/5$, where $L_T=0$ and $L_G=\frac15$. Let all marginals on $F$ be $\frac12$. For each edge $\Pr[X_i=X_j=1]=\frac12\Pr[X_i=X_j]$, so $L_F$ is half the least number of edges inside the two classes of a partition, $\frac12\mathrm{bip}(F)$. It is attained by a set and its complement. The conditions on $y$ are $y\ge0$ and $\sum y\ge\frac12$ on triangles, so $L_T=\frac12\nu^*(F)$ by duality.
+\end{proof}
+The graph $K_4$ has $\mathrm{bip}=\nu^*=2$, so it must be excluded separately. By Theorems \ref{cone}, \ref{chordal} and \ref{share} the condition of Proposition \ref{nec} is also sufficient for bipartite graphs with a universal vertex, for chordal graphs and for graphs in which no two triangles share an edge. One could expect that it is sufficient for all graphs. That is false.
+
+\begin{thm}\label{half}
+Let $Q$ consist of a cycle $v_1v_2v_3v_4$ and four pairwise nonadjacent vertices $u_1,\dots,u_4$, where $u_i$ is joined to the three vertices $v_j$ with $j\ne i$. Then $Q$ has no $K_4$ and $\mathrm{bip}(F)=\nu^*(F)$ for every induced subgraph $F$, but $\pi(T(Q))\ne X(f)$. For the marginals
+\[
+ x(v_1)=x(v_2)=x(u_3)=x(u_4)=\tfrac13,\qquad x(v_3)=x(v_4)=x(u_1)=x(u_2)=\tfrac23
+\]
+one has $L_T\le\frac73$ and $L_Q\ge\frac83$.
+\end{thm}
+\begin{proof}
+\emph{The condition holds.} The neighbours of $u_i$ form a path, so there is no $K_4$. Every triangle consists of some $u_i$ and an edge of the cycle. Let $F$ be an induced subgraph, let $U$ be the set of its vertices $u_i$ that see an edge of the cycle inside $F$, and let $m$ be the number of cycle edges in $F$. Suppose first that $F$ contains the whole cycle. Give $v_1,v_3$ one color and $v_2,v_4$ the other. Each $u_i$ can be colored with one bad edge, so $\mathrm{bip}(F)\le|U|$. The triangles $u_iv_{i+1}v_{i+2}$, with indices modulo 4, are edge-disjoint, so $\nu^*(F)\ge|U|$. Now suppose that a cycle vertex is missing. Then $m\le2$. The same coloring gives $\mathrm{bip}(F)\le|U|$, and removing the cycle edges gives $\mathrm{bip}(F)\le m$. It remains to find $\min(|U|,m)$ edge-disjoint triangles. This is clear if this number is at most one. Otherwise the cycle edges of $F$ are $ab$ and $bc$, and $U$ has at least two elements. The possible elements of $U$ are one vertex that sees only $bc$, one that sees only $ab$ and one that sees both. So any two of them can be assigned different edges. Since $\nu^*\le\mathrm{bip}$, equality holds.
+
+\emph{The relaxation.} Put $y=\frac13$ on the seven edges $v_1v_4$, $v_2v_3$, $v_3v_4$, $u_1v_3$, $u_1v_4$, $u_2v_3$, $u_2v_4$ and $y=0$ on the other nine. All inequalities (\ref{M}) and (\ref{tri}) hold, by inspection of the 16 edges and 8 triangles. The sum is $\frac73$.
+
+\emph{The laws.} For every set $S$ of vertices, with $e(S)$ edges inside it and indicator $s$,
+\begin{equation}\label{ocho}
+ e(S)\ \ge\ 2s(v_1)+2s(v_2)+3s(v_3)+3s(v_4)+2s(u_1)+2s(u_2)+s(u_3)+s(u_4)-6.
+\end{equation}
+Fix $A=S\cap\{v_1,\dots,v_4\}$. For the best choice of the $u_i$, the right side plus $6$ minus $e(S)$ is $\sum_{v\in A}c_v-e(A)+\sum_i\pos{c_{u_i}-|A\setminus v_i|}$ with the coefficients $c$ of (\ref{ocho}). Up to the symmetry that exchanges $v_1$ with $v_2$ and $v_3$ with $v_4$, its values are
+\[
+\begin{array}{c|cccccccccc}
+A&\emptyset&1&3&12&13&14&34&123&134&1234\\\hline
+&6&5&6&5&6&5&5&5&6&6
+\end{array}
+\]
+so (\ref{ocho}) holds. Taking expectations, every law with the given marginals has at least $\frac{26}3-6=\frac83$ expected edges.
+\end{proof}
+
+So marginals $0$ and $\frac12$ do not decide Problem 2, even for graphs without $K_4$. By Theorems \ref{cone} and \ref{dist}, the graph $W$ joined to two independent vertices is another example. All eight marginals in the example are $\frac13$ or $\frac23$. We do not know whether some finite set of marginals suffices for all graphs. Up to ten vertices there are exactly 33 minimal graphs, besides $K_4$, in which the condition of Proposition \ref{nec} fails: 1, 1, 4, 4, 8 and 15 with 5 to 10 vertices. By Theorem \ref{half} this list does not contain all minimal graphs with $\pi(T(G))\ne X(f)$. Only one of the 33 is chordal, namely $D_2$ with a universal vertex. The next chordal ones have twelve vertices, by Theorem \ref{chordal}.
+
+For all 2-connected graphs with four to seven vertices that satisfy the condition we computed all lower facets of the convex hull, about 22,100, in floating point, and found no gap. For eight vertices, 66,657 random linear programs missed the example. They ran over all 3,714 graphs with eight vertices and at least one edge that satisfy the condition, connected or not. It appeared in a random search with nine vertices, in one of 47,051 linear programs.
+
+We then compared $L_T$ and $L_G$ at all $2^8$ vectors with entries $\frac13$ and $\frac23$ for each of the 1,197 graphs among these that are 2-connected. Exactly four showed a gap, in floating point. One is $Q$. The other three, on the vertices $0,\dots,7$, are
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lp{.40\linewidth}lll}
+\toprule
+& Edges & Marginals $\times3$ & $L_T\le$ & $L_G\ge$\\
+\midrule
+$Q_2$ & 01 05 07 16 17 24 25 27 34 36 37 45 46 56 57 67 & 1,1,2,2,2,2,2,1 & $3$ & $10/3$\\
+$Q_3$ & 02 03 06 14 15 17 24 26 27 35 36 37 46 47 56 57 & 1,1,1,2,1,2,1,1 & $1$ & $4/3$\\
+$Q_4$ & those of $Q_3$ and 01 & 1,1,1,2,1,2,1,1 & $1$ & $4/3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The program \texttt{four\_graphs.py} checks these bounds and the condition on all induced subgraphs in exact arithmetic. For the lower bounds it verifies $e(S)\ge s_0+s_1+2s_2+2s_3+3(s_4+s_5+s_6+s_7)-7$ on $Q_2$ and $e(S)\ge s_0+s_1+s_2+2s_3+s_4+2(s_5+s_6+s_7)-4$ on $Q_3$, hence on $Q_4$. Other marginals could reveal further graphs with eight vertices.
+
+\section{Tests and formal verification}\label{tests}
+\emph{Numerical tests.} A program compares linear programs over all $2^n$ binary vectors with the relaxations, in floating point. In 4,105 random instances with rim sizes 5, 7 and 9 the formula of Theorem \ref{wheel} had no exception, and each inequality of (\ref{two}) was needed in more than 800 of them. In 3,345 instances of Theorem \ref{hubs} with up to three hubs and ten vertices there was no gap. For the graph of Theorem \ref{seven} it gives $1$ and $\frac32$. For Theorem \ref{cone}, the condition $\mathrm{bip}=\nu^*$ was checked for all 41,435 bipartite graphs without $D_2$ (up to the order of one side) with sides $3\times4$, $3\times5$, $4\times4$ and $4\times5$. There was no exception. For Theorem \ref{cone} with one, two and three hubs of a common marginal, a program went through all 973 connected bipartite graphs with six to nine vertices. It found no gap when (b) holds. When (b) fails for a number of hubs and holds for one less, it found a gap of at least $\frac12$ at the point of the proof in every case. Linear programs at random points for 4,106 graphs without $D_2$ and a universal vertex showed no gap either. At points near the center, 17 of 50 control graphs with $D_2$ showed one. For 2,144 optima the values were confirmed with exact rational certificates.
+
+Theorem \ref{chordal} was tested with a second program. In 3,818 random 2-trees with 8 to 33 vertices and no obstruction, 22,908 linear programs showed no gap. For 487 graphs with 7 to 13 vertices, the condition agreed with a direct search over all induced subgraphs at marginal $\frac12$, with 225 obstructed graphs and 262 others. In 36 random members of $\mathcal D$ with up to eight centers the values $\nu^*=2k+2$ and $\mathrm{bip}=2k+3$ were confirmed. For Theorem \ref{share}, 10,270 linear programs on 1,027 random graphs with 6 to 10 vertices showed no gap in the 786 balanced graphs. They showed one in 28 of the others, which is not a complete search for each graph.
+
+\emph{Formal verification in Lean.} The file \texttt{Obstruction.lean} (Lean 4.27.0) checks the values $1$ and $\frac32$ in Theorem \ref{seven}, the list of triangles and the construction as a 2-tree. The file \texttt{DosArboles.lean}, with Mathlib, contains a complete proof of the criterion for 2-trees: for every 2-tree and all marginals in $[0,1]$, every point of $T(G)$ is matched by a law of no larger cost if and only if no triangle has two edges with $\mathrm{In}$. A 2-tree is given there by its construction from an edge that lies in one triangle. The file uses only the three standard axioms of Lean. It also derives that the graph of Theorem \ref{seven} and a member of $\mathcal D$ with twelve vertices fail, and that the latter passes after one vertex is removed. The criterion as written in Lean agreed with the one used in the numerical tests on 48,155 random 2-trees. Not in Lean are Lemma \ref{unroll}, the reduction from chordal graphs to 2-trees and Theorem \ref{share}. The files \texttt{Ciclo}, \texttt{Masa}, \texttt{Ley}, \texttt{Rep}, \texttt{Puntual}, \texttt{Necesaria} and \texttt{Distintas} in the folder \texttt{hubs/Mt23}, with Mathlib, contain complete proofs of Theorems \ref{cone} and \ref{dist}. The statement there is that every point of $T(G)$ over $x$ is matched by a law with marginals $x$ and no larger cost. The passage from this statement to $\pi(T(G))=X(f)$ in Section \ref{ref} is only written. The main statements use only the standard axioms of Lean, and five versions with one deliberate error each were rejected. The file \texttt{Steps.lean} checks single algebraic steps of Theorems \ref{wheel} and \ref{hubs}, but not the complete proofs. Theorem \ref{hubs} and Proposition \ref{chain} are not in Lean. The file \texttt{Tercios2.lean}, with Mathlib, checks Theorem \ref{half}: the list of triangles, the point of the relaxation, the bound $\frac83$ for every law, and for each of the 256 vertex sets a cut and a triangle packing of the same size. Three altered versions of this file were rejected.
+
+\section*{Code and data}
+The Lean files, the two programs and the source of this paper are at \href{https://github.com/Jehu-Lara/convex-hull-triangles}{github.com/Jehu-Lara/convex-hull-triangles}.
+
+\section*{Use of artificial intelligence}
+The mathematics, the proofs, the programs, the Lean files and the text were generated by AI systems. OpenAI GPT-6.3 Astra produced Theorems \ref{wheel}--\ref{cone}, \ref{grid} and Corollary \ref{c4} with their first proofs. In their version Theorem \ref{cone} was the case of one universal vertex. Anthropic Claude Opus 5.6 produced Theorem \ref{cone} in its present form with its proof, Theorems \ref{dist}, \ref{chordal}, \ref{share} and \ref{half}, Proposition \ref{chain}, and the text. GPT-6.3 Astra was then asked to look for errors in the proofs of Theorem \ref{hubs} and Proposition \ref{chain}, from the text alone. It found one false general statement about convex functions in the second proof. The statement is corrected, and the result is not affected. Finally GPT-6.3 Astra read version 2.7 and was asked to look for errors. It checked the proofs of Theorems \ref{wheel}, \ref{chordal}, \ref{share}, \ref{grid} and \ref{half} and of Proposition \ref{chain}, but not the complete proofs of Theorems \ref{hubs} and \ref{cone} nor the Lean files. It found no false theorem. It found several incomplete arguments, a claim of minimality without proof, and an unexplained count, and it proposed the computation for $D_m$ with the added triangle inequalities. It then read a draft of the present version, including the proofs of Theorems \ref{hubs} and \ref{cone}, and again found no false theorem. All that it found in both readings is corrected or included here, and it has not seen the last corrections. No person has checked the proofs line by line. Jehu Lara directed the project and is responsible for its release.
+
+\begin{thebibliography}{99}\small
+\bibitem{bs} A. B\"armann and O. Schneider, Set characterizations and convex extensions for geometric convex-hull proofs, \emph{Mathematical Programming} \textbf{195} (2022), 475--515. \href{https://doi.org/10.1007/s10107-021-01705-3}{doi:10.1007/s10107-021-01705-3}
+\bibitem{bo} N. Boland, S. S. Dey, T. Kalinowski, M. Molinaro and F. Rigterink, Bounding the gap between the McCormick relaxation and the convex hull for bilinear functions, \emph{Mathematical Programming} \textbf{162} (2017), 523--535. \href{https://arxiv.org/abs/1507.08703}{arXiv:1507.08703}
+\bibitem{bdls} F. Bonomo, G. Dur\'an, M. C. Lin and J. L. Szwarcfiter, On balanced graphs, \emph{Mathematical Programming} \textbf{105} (2006), 233--250. \href{https://doi.org/10.1007/s10107-005-0651-y}{doi:10.1007/s10107-005-0651-y}
+\bibitem{ca} P. Camion, Characterization of totally unimodular matrices, \emph{Proceedings of the American Mathematical Society} \textbf{16} (1965), 1068--1073. \href{https://doi.org/10.1090/S0002-9939-1965-0180568-2}{doi:10.1090/S0002-9939-1965-0180568-2}
+\bibitem{gu} A. Gupte, T. Kalinowski, F. Rigterink and H. Waterer, Extended formulations for convex hulls of some bilinear functions, \emph{Discrete Optimization} \textbf{36} (2020), 100569. \href{https://doi.org/10.1016/j.disopt.2020.100569}{doi:10.1016/j.disopt.2020.100569}, \href{https://arxiv.org/abs/1702.04813}{arXiv:1702.04813}
+\bibitem{ha} M. Harris, Convex hulls of graphs of bilinear functions, AMSI Vacation Research Scholarship report (2019). \href{https://vrs.amsi.org.au/wp-content/uploads/sites/92/2019/06/harris-researchpaper.pdf}{vrs.amsi.org.au/wp-content/uploads/sites/92/2019/06/harris-researchpaper.pdf}
+\bibitem{hk} M. Harris and T. Kalinowski, Convex hulls for graphs of quadratic functions with unit coefficients: even wheels and complete split graphs, preprint, 2020. \href{https://arxiv.org/abs/2007.05656}{arXiv:2007.05656v1}
+\bibitem{pa} M. Padberg, The boolean quadric polytope: Some characteristics, facets and relatives, \emph{Mathematical Programming} \textbf{45} (1989), 139--172. \href{https://doi.org/10.1007/BF01589101}{doi:10.1007/BF01589101}
+\bibitem{rtl} D. J. Rose, R. E. Tarjan and G. S. Lueker, Algorithmic aspects of vertex elimination on graphs, \emph{SIAM Journal on Computing} \textbf{5} (1976), no.~2, 266--283. \href{https://doi.org/10.1137/0205021}{doi:10.1137/0205021}
+\bibitem{mi} C. Michini, Tight cycle relaxations for the cut polytope, \emph{SIAM Journal on Discrete Mathematics} \textbf{35} (2021), 2908--2921. \href{https://doi.org/10.1137/20M1318523}{doi:10.1137/20M1318523}
+\end{thebibliography}
+\end{document}
